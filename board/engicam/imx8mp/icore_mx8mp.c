@@ -10,6 +10,8 @@
 
 #include <env.h>
 #include <errno.h>
+#include <fdt_simplefb.h>
+#include <fdt_support.h>
 #include <init.h>
 #include <miiphy.h>
 #include <netdev.h>
@@ -73,6 +75,48 @@ int board_late_init(void)
 	def_targets = env_get_default("boot_targets");
 	if (cur_targets && def_targets && !strcmp(cur_targets, def_targets))
 		env_set("boot_targets", targets);
+
+	return 0;
+}
+
+static void icore_mx8mp_setup_simplefb(void *blob)
+{
+#define DT_BLK_CTRL_NODE_PATH "/soc@0/bus@32c00000/blk-ctrl@32ec0000"
+
+	const char *dt_delprops[][2] = {
+		{DT_BLK_CTRL_NODE_PATH, "assigned-clock-rates"},
+	};
+	int i, ret, offset;
+
+	ret = fdt_simplefb_enable_and_mem_rsv(blob);
+	if (ret) {
+		printf("Failed to enable framebuffer DTS node\n");
+		return;
+	}
+
+	for (i = 0; i < ARRAY_SIZE(dt_delprops); i++) {
+		const char *node = dt_delprops[i][0];
+		const char *prop = dt_delprops[i][1];
+
+		offset = fdt_path_offset(blob, node);
+		if (offset < 0) {
+			printf("Missing node %s\n", node);
+			continue;
+		}
+
+		ret = fdt_delprop(blob, offset, prop);
+		if (ret < 0)
+			printf("Failed to delete property %s:%s\n", node, prop);
+		else
+			debug("Delete property %s:%s\n", node, prop);
+	}
+}
+
+int ft_board_setup(void *blob, struct bd_info *bd)
+{
+	if (IS_ENABLED(CONFIG_OF_LIBFDT) && IS_ENABLED(CONFIG_FDT_SIMPLEFB) &&
+	    IS_ENABLED(CONFIG_VIDEO))
+		icore_mx8mp_setup_simplefb(blob);
 
 	return 0;
 }
