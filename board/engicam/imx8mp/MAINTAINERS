@@ -10,7 +10,5 @@ F:	configs/imx8mp-icore-mx8mp-edimm2.2_defconfig
 i.Core-MX8M-Plus-FE-CTOUCH2.0
 M:	Dario Binacchi <dario.binacchi@amarulasolutions.com>
 S:	Maintained
-F:	arch/arm/dts/imx8mp-icore-mx8mp-ctouch2.dtsi
-F:	arch/arm/dts/imx8mp-icore-mx8mp-fe*
-F:	arch/arm/dts/imx8mp-icore-mx8mp.dtsi
+F:	arch/arm/dts/imx8mp-icore-mx8mp-fe-ctouch2-u-boot.dtsi
 F:	configs/imx8mp-icore-mx8mp-fe-ctouch2_defconfig
