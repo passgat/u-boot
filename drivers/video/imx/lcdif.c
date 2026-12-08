@@ -310,5 +310,9 @@ U_BOOT_DRIVER(lcdifv3_video) = {
 	.ops = &lcdifv3_video_ops,
 	.probe = lcdifv3_video_probe,
 	.priv_auto = sizeof(struct lcdifv3_priv),
+#if !IS_ENABLED(CONFIG_VIDEO_DT_SIMPLEFB)
 	.flags = DM_FLAG_PRE_RELOC | DM_FLAG_OS_PREPARE,
+#else
+	.flags = DM_FLAG_PRE_RELOC | DM_FLAG_OS_PREPARE | DM_FLAG_LEAVE_PD_ON,
+#endif
 };
