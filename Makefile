@@ -1670,6 +1670,11 @@ else
 of_list := $(CONFIG_OF_LIST)
 of_list_dirs := $(dt_dir)
 default_dt := $(if $(DEVICE_TREE),$(DEVICE_TREE),$(CONFIG_DEFAULT_DEVICE_TREE))
+ifneq ($(subst ",,$(CONFIG_OF_UPSTREAM_CONTROL_DT_OVERLAYS)),)
+control_dt := $(subst ",,$(default_dt))
+of_list := "$(patsubst $(control_dt),$(control_dt)-overlays,$(subst ",,$(of_list)))"
+default_dt := $(control_dt)-overlays
+endif
 endif
 
 ifneq ($(CONFIG_OF_UPSTREAM_INCLUDE_LOCAL_FALLBACK_DTBOS),)
